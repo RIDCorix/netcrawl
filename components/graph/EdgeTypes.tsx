@@ -1,7 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import { EdgeProps, getBezierPath, EdgeLabelRenderer, BaseEdge } from 'reactflow';
+import { EdgeProps, getStraightPath } from 'reactflow';
 
 export const CustomEdge = memo(
   ({
@@ -10,40 +10,39 @@ export const CustomEdge = memo(
     sourceY,
     targetX,
     targetY,
-    sourcePosition,
-    targetPosition,
     markerEnd,
   }: EdgeProps) => {
-    const [edgePath] = getBezierPath({
+    const [edgePath] = getStraightPath({
       sourceX,
       sourceY,
-      sourcePosition,
       targetX,
       targetY,
-      targetPosition,
     });
 
     return (
       <>
-        <BaseEdge
+        {/* Glow layer */}
+        <path
+          d={edgePath}
+          fill="none"
+          style={{
+            stroke: 'var(--color-edge)',
+            strokeWidth: 6,
+            strokeOpacity: 0.18,
+            filter: 'blur(3px)',
+          }}
+        />
+        {/* Main edge */}
+        <path
           id={id}
-          path={edgePath}
+          d={edgePath}
+          fill="none"
           markerEnd={markerEnd}
           style={{
             stroke: 'var(--color-edge)',
-            strokeWidth: 2,
-            strokeDasharray: 'none',
+            strokeWidth: 1.5,
           }}
         />
-        <EdgeLabelRenderer>
-          <div
-            style={{
-              position: 'absolute',
-              transform: `translate(-50%, -50%) translate(${(sourceX + targetX) / 2}px, ${(sourceY + targetY) / 2}px)`,
-              pointerEvents: 'none',
-            }}
-          />
-        </EdgeLabelRenderer>
       </>
     );
   }

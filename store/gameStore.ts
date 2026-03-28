@@ -2,6 +2,18 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { GameNode, GameEdge, ResourceMap, Worker } from '@/lib/gameTypes';
 
+export interface WorkspaceRevision {
+  id: number;
+  files: Record<string, string>;
+  classes: string[];
+  timestamp: number;
+}
+
+export interface WorkspaceState {
+  files: Record<string, string>;
+  publishedRevisions: WorkspaceRevision[];
+}
+
 interface GameStore {
   nodes: GameNode[];
   edges: GameEdge[];
@@ -12,6 +24,13 @@ interface GameStore {
   shields: number;
   selectedNodeId: string | null;
   editorOpen: boolean;
+
+  // Workspace
+  workspace: WorkspaceState;
+  setWorkspaceFile: (path: string, content: string) => void;
+  deleteWorkspaceFile: (path: string) => void;
+  publishWorkspace: () => WorkspaceRevision;
+  restoreRevision: (id: number) => void;
 
   // Actions
   setSelectedNode: (id: string | null) => void;
@@ -58,7 +77,7 @@ const INITIAL_NODES: GameNode[] = [
       resource: 'ore',
       rate: 3,
       unlocked: false,
-      unlockCost: { energy: 30, ore: 10 },
+      unlockCost: { energy: 30 },
     },
   },
   {
@@ -71,7 +90,7 @@ const INITIAL_NODES: GameNode[] = [
       resource: 'data',
       rate: 2,
       unlocked: false,
-      unlockCost: { energy: 40, data: 5 },
+      unlockCost: { energy: 40, ore: 20 },
     },
   },
   {
@@ -82,7 +101,7 @@ const INITIAL_NODES: GameNode[] = [
       label: 'Relay Alpha',
       type: 'relay',
       unlocked: false,
-      unlockCost: { energy: 50 },
+      unlockCost: { energy: 50, ore: 30 },
     },
   },
   {
@@ -93,7 +112,7 @@ const INITIAL_NODES: GameNode[] = [
       label: 'Unknown Node',
       type: 'locked',
       unlocked: false,
-      unlockCost: { energy: 100, ore: 50 },
+      unlockCost: { energy: 100, ore: 50, data: 20 },
     },
   },
   {
@@ -119,6 +138,24 @@ const INITIAL_EDGES: GameEdge[] = [
   { id: 'e6', source: 'hub', target: 'infected1' },
 ];
 
+const INITIAL_WORKSPACE: WorkspaceState = {
+  files: {
+    'main.js': `// Worker Behavior
+// Available API: __worker.move(id), __worker.harvest(), __worker.deposit()
+// __worker.scan(), __worker.findPath(from, to), __worker.log(msg)
+
+export class HarvesterBehavior {
+  run() {
+    __worker.log("Harvester started!");
+    const nodes = __worker.scan();
+    __worker.log("Found " + nodes.length + " nodes");
+  }
+}
+`,
+  },
+  publishedRevisions: [],
+};
+
 function canAfford(resources: ResourceMap, cost: Partial<ResourceMap>): boolean {
   return (
     (resources.energy >= (cost.energy ?? 0)) &&
@@ -135,6 +172,21 @@ function deductCost(resources: ResourceMap, cost: Partial<ResourceMap>): Resourc
   };
 }
 
+function discoverClasses(files: Record<string, string>): string[] {
+  const classPattern = /(?:export\s+)?class\s+(\w+)/g;
+  const classes: string[] = [];
+  for (const content of Object.values(files)) {
+    let match;
+    classPattern.lastIndex = 0;
+    while ((match = classPattern.exec(content)) !== null) {
+      if (!classes.includes(match[1])) {
+        classes.push(match[1]);
+      }
+    }
+  }
+  return classes;
+}
+
 export const useGameStore = create<GameStore>()(
   persist(
     (set, get) => ({
@@ -147,6 +199,49 @@ export const useGameStore = create<GameStore>()(
       shields: 0,
       selectedNodeId: null,
       editorOpen: false,
+      workspace: INITIAL_WORKSPACE,
+
+      setWorkspaceFile: (path, content) =>
+        set((state) => ({
+          workspace: {
+            ...state.workspace,
+            files: { ...state.workspace.files, [path]: content },
+          },
+        })),
+
+      deleteWorkspaceFile: (path) =>
+        set((state) => {
+          const files = { ...state.workspace.files };
+          delete files[path];
+          return { workspace: { ...state.workspace, files } };
+        }),
+
+      publishWorkspace: () => {
+        const { workspace } = get();
+        const classes = discoverClasses(workspace.files);
+        const newRevision: WorkspaceRevision = {
+          id: workspace.publishedRevisions.length + 1,
+          files: { ...workspace.files },
+          classes,
+          timestamp: Date.now(),
+        };
+        set((state) => ({
+          workspace: {
+            ...state.workspace,
+            publishedRevisions: [...state.workspace.publishedRevisions, newRevision],
+          },
+        }));
+        return newRevision;
+      },
+
+      restoreRevision: (id) => {
+        const { workspace } = get();
+        const rev = workspace.publishedRevisions.find((r) => r.id === id);
+        if (!rev) return;
+        set((state) => ({
+          workspace: { ...state.workspace, files: { ...rev.files } },
+        }));
+      },
 
       setSelectedNode: (id) => set({ selectedNodeId: id }),
       setEditorOpen: (open) => set({ editorOpen: open }),
@@ -293,7 +388,7 @@ export const useGameStore = create<GameStore>()(
       loadState: (newState) => set(newState),
     }),
     {
-      name: 'netcrawl-game-state',
+      name: 'netcrawl-workspace',
       partialize: (state) => ({
         nodes: state.nodes,
         edges: state.edges,
@@ -302,6 +397,7 @@ export const useGameStore = create<GameStore>()(
         tick: state.tick,
         codeTerminalUnlocked: state.codeTerminalUnlocked,
         shields: state.shields,
+        workspace: state.workspace,
       }),
     }
   )

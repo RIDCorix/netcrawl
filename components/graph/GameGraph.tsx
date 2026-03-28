@@ -47,6 +47,8 @@ function GameGraphInner() {
     target: edge.target,
     type: 'default',
     animated: false,
+    sourceHandle: null,
+    targetHandle: null,
   }));
 
   return (

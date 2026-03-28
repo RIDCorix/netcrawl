@@ -6,6 +6,18 @@ import { motion } from 'framer-motion';
 import { Zap, Mountain, Database, Wifi, Lock, AlertTriangle, Home } from 'lucide-react';
 import type { GameNodeData, ResourceNodeData } from '@/lib/gameTypes';
 
+const HANDLE_STYLE: React.CSSProperties = {
+  background: 'transparent',
+  border: 'none',
+  width: 1,
+  height: 1,
+  minWidth: 1,
+  minHeight: 1,
+  top: '50%',
+  left: '50%',
+  transform: 'translate(-50%, -50%)',
+};
+
 function NodeWrapper({
   children,
   className,
@@ -39,20 +51,14 @@ export const HubNode = memo(({ data, selected }: NodeProps<GameNodeData>) => (
       backdropFilter: 'blur(12px)',
     } as React.CSSProperties}
   >
-    <Handle type="source" position={Position.Top} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Top} style={{ opacity: 0 }} />
+    <Handle type="source" position={Position.Right} style={HANDLE_STYLE} />
+    <Handle type="target" position={Position.Left} style={HANDLE_STYLE} />
     <div className="flex flex-col items-center gap-1">
       <Home size={24} style={{ color: 'var(--color-node-hub)' }} />
       <span className="text-[10px] font-mono font-bold" style={{ color: 'var(--color-node-hub)' }}>
         {data.label}
       </span>
     </div>
-    <Handle type="source" position={Position.Bottom} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Bottom} style={{ opacity: 0 }} />
-    <Handle type="source" position={Position.Left} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
-    <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Right} style={{ opacity: 0 }} />
   </NodeWrapper>
 ));
 HubNode.displayName = 'HubNode';
@@ -76,14 +82,8 @@ export const ResourceNode = memo(({ data, selected }: NodeProps<GameNodeData>) =
         backdropFilter: 'blur(12px)',
       } as React.CSSProperties}
     >
-      <Handle type="source" position={Position.Top} style={{ opacity: 0 }} />
-      <Handle type="target" position={Position.Top} style={{ opacity: 0 }} />
-      <Handle type="source" position={Position.Bottom} style={{ opacity: 0 }} />
-      <Handle type="target" position={Position.Bottom} style={{ opacity: 0 }} />
-      <Handle type="source" position={Position.Left} style={{ opacity: 0 }} />
-      <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
-      <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
-      <Handle type="target" position={Position.Right} style={{ opacity: 0 }} />
+      <Handle type="source" position={Position.Right} style={HANDLE_STYLE} />
+      <Handle type="target" position={Position.Left} style={HANDLE_STYLE} />
       <div className="flex flex-col items-center gap-1">
         <Icon size={24} style={{ color }} />
         <span className="text-[10px] font-mono font-bold" style={{ color }}>
@@ -113,14 +113,8 @@ export const RelayNode = memo(({ data, selected }: NodeProps<GameNodeData>) => (
       backdropFilter: 'blur(12px)',
     } as React.CSSProperties}
   >
-    <Handle type="source" position={Position.Top} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Top} style={{ opacity: 0 }} />
-    <Handle type="source" position={Position.Bottom} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Bottom} style={{ opacity: 0 }} />
-    <Handle type="source" position={Position.Left} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
-    <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Right} style={{ opacity: 0 }} />
+    <Handle type="source" position={Position.Right} style={HANDLE_STYLE} />
+    <Handle type="target" position={Position.Left} style={HANDLE_STYLE} />
     <div className="flex flex-col items-center gap-1">
       <Wifi size={24} style={{ color: 'var(--color-node-default)' }} />
       <span className="text-[10px] font-mono font-bold" style={{ color: 'var(--color-node-default)' }}>
@@ -144,14 +138,8 @@ export const InfectedNode = memo(({ data, selected }: NodeProps<GameNodeData>) =
       backdropFilter: 'blur(12px)',
     } as React.CSSProperties}
   >
-    <Handle type="source" position={Position.Top} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Top} style={{ opacity: 0 }} />
-    <Handle type="source" position={Position.Bottom} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Bottom} style={{ opacity: 0 }} />
-    <Handle type="source" position={Position.Left} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
-    <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Right} style={{ opacity: 0 }} />
+    <Handle type="source" position={Position.Right} style={HANDLE_STYLE} />
+    <Handle type="target" position={Position.Left} style={HANDLE_STYLE} />
     <div className="flex flex-col items-center gap-1">
       <AlertTriangle size={24} style={{ color: 'var(--color-node-infected)' }} />
       <span className="text-[10px] font-mono font-bold" style={{ color: 'var(--color-node-infected)' }}>
@@ -173,14 +161,8 @@ export const LockedNode = memo(({ data, selected }: NodeProps<GameNodeData>) => 
       backdropFilter: 'blur(12px)',
     } as React.CSSProperties}
   >
-    <Handle type="source" position={Position.Top} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Top} style={{ opacity: 0 }} />
-    <Handle type="source" position={Position.Bottom} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Bottom} style={{ opacity: 0 }} />
-    <Handle type="source" position={Position.Left} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
-    <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Right} style={{ opacity: 0 }} />
+    <Handle type="source" position={Position.Right} style={HANDLE_STYLE} />
+    <Handle type="target" position={Position.Left} style={HANDLE_STYLE} />
     <div className="flex flex-col items-center gap-1">
       <Lock size={24} style={{ color: 'var(--color-node-locked)' }} />
       <span className="text-[10px] font-mono font-bold" style={{ color: 'var(--color-text-muted)' }}>
